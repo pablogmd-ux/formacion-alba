@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komma-Treppe üben</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, wie eine gute Nachhilfelehrerin
+   IDEA: die Einheiten-Treppe aus dem Schulbuch – runter = Komma nach rechts, rauf = nach links
+   PICTURE: eine große, bunte Treppe pro Größe mit dem Faktor auf jeder Stufe; ein Kommaschieber, der den Weg Stufe für Stufe zeigt
+   COLOUR and TYPE: tiefes Heftblau, Textmarker-Gelb, Korallrot als Warnung; Nunito
+   LAYOUT: Regel oben, Treppen, Kommaschieber, dann Übungen mit Tabs */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1724);--ink:light-dark(#14213d,#e8eefb);--soft:light-dark(#f2f5fb,#182338);
+--line:light-dark(#d9e0ee,#2a3852);--blue:light-dark(#1f4fa3,#7aa7ff);--deep:light-dark(#163a7a,#13274d);
+--yel:light-dark(#ffd23f,#ffd23f);--coral:light-dark(#e5484d,#ff7a7e);--ok:light-dark(#1d8a4e,#4cd38a);--mute:light-dark(#55627a,#9aa8c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0 0 14px;font-weight:900;text-wrap:balance}
+h3{font-size:19px;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+.hero{background:var(--deep);color:#fff}
+.hero p{color:#dbe6ff}
+.rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px}
+.rcard{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;display:flex;gap:14px;align-items:flex-start}
+.rcard svg{flex:none}
+.rcard b{color:var(--yel)}
+.big{font-size:22px;font-weight:900;margin:2px 0 4px;color:#fff}
+.mem{display:inline-block;background:var(--yel);color:#14213d;font-weight:800;border-radius:10px;padding:8px 14px;margin-top:18px}
+.stairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.st{background:var(--soft);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.st h3 span{font-weight:600;color:var(--mute);font-size:15px}
+.step{display:flex;align-items:center;gap:8px;margin:0}
+.pill{font-weight:900;border-radius:999px;padding:6px 14px;background:var(--c);color:#14213d;white-space:nowrap;font-size:16px}
+.fac{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap;padding:3px 0 3px 18px;border-left:2px dashed var(--line);margin-left:18px}
+.fac.warn{color:var(--coral)}
+.note{border-left:5px solid var(--coral);background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:18px}
+.note b{color:var(--coral)}
+/* Kommaschieber */
+.tool{background:var(--soft);border-radius:22px;padding:clamp(16px,3vw,28px);border:1px solid var(--line)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:14px;font-weight:700;color:var(--mute);display:grid;gap:4px}
+input,select,button{font:inherit;font-size:16px}
+input,select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+button{min-height:44px;border-radius:12px;border:0;padding:8px 18px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+.chip{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:900;font-size:clamp(18px,3vw,24px);white-space:nowrap;animation:pop .35s ease both}
+.chip.last{background:var(--yel);color:#14213d;border-color:var(--yel)}
+.arr{font-size:13px;font-weight:800;color:var(--blue);text-align:center;line-height:1.1;animation:pop .35s ease both}
+.say{margin-top:14px;font-weight:700}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.chip,.arr{animation:none}}
+/* Übungen */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px;font-weight:800}
+.bar{flex:1 1 160px;height:12px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+ol.ex{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ex li{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.ex li.r{border-color:var(--ok)}.ex li.w{border-color:var(--coral)}
+.num{font-weight:900;color:var(--mute);width:2em}
+.q{font-weight:800;font-size:18px;white-space:nowrap}
+.ex input{width:9.5em}.ex select{width:auto}
+.fb{flex-basis:100%;font-size:15px;font-weight:700;padding-left:2.6em}
+.r .fb{color:var(--ok)}.w .fb{color:var(--coral)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.fb{padding-left:0}.q{white-space:normal}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>Dezimalschreibweise bei Größen</h1>
+  <p>Beim Umrechnen bleiben die Ziffern gleich – nur das Komma wandert. Wie weit, sagt dir die Einheiten-Treppe.</p>
+  <div class="rule">
+   <div class="rcard">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffd23f"/><path d="M12 14v16h20" stroke="#14213d" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M27 25l5 5-5 5" stroke="#14213d" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="big">Treppe runter</div>zur <b>kleineren</b> Einheit (z. B. m → cm)<br>Komma nach <b>rechts</b> → Zahl wird <b>größer</b><br><span class="small" style="color:#dbe6ff">3,5 m = 350 cm</span></div>
+   </div>
+   <div class="rcard">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ff7a7e"/><path d="M32 30V14H12" stroke="#14213d" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M17 9l-5 5 5 5" stroke="#14213d" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><div class="big">Treppe rauf</div>zur <b>größeren</b> Einheit (z. B. g → kg)<br>Komma nach <b>links</b> → Zahl wird <b>kleiner</b><br><span class="small" style="color:#dbe6ff">20 000 mg = 20 g = 0,02 kg</span></div>
+   </div>
+  </div>
+  <div class="mem">Merksatz: Große Einheit – kleine Zahl. Kleine Einheit – große Zahl.</div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Die vier Treppen</h2>
+  <p>Auf jeder Stufe steht, wie viele Stellen das Komma springt. Fehlen Ziffern, füllst du mit Nullen auf: 0,41 dm = 0,041 m.</p>
+  <div class="stairs" id="stairs"></div>
+  <div class="note"><b>Achtung, typische Fehler:</b><br>
+   1. Von <b>m zu km</b> ist es ·1000 (3 Stellen), nicht ·10 – obwohl der Rest der Längen-Treppe in Zehnerschritten geht.<br>
+   2. Bei Fläche (²) springt das Komma immer <b>2</b> Stellen, bei Volumen (³) immer <b>3</b>.<br>
+   3. <b>1 l = 1 dm³</b> und <b>1 ml = 1 cm³</b>.<br>
+   4. Bei der <b>Zeit</b> hilft Komma-Schieben nicht: 1 h = 60 min, also malnehmen: 1,9 h = 1,9 · 60 = 114 min.</div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Kommaschieber: probier es aus</h2>
+  <div class="tool">
+   <form class="ctrl" id="tf">
+    <label>Größe<select id="tg"></select></label>
+    <label>Zahl<input id="tv" inputmode="decimal" value="3,5" autocomplete="off"></label>
+    <label>von<select id="tfrom"></select></label>
+    <label>nach<select id="tto"></select></label>
+    <button type="submit">Umrechnen</button>
+   </form>
+   <div class="chain" id="chain" aria-live="polite"></div>
+   <div class="say" id="say"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Jetzt du: Übungen</h2>
+  <p>Trag die Zahl ein (Komma oder Punkt geht beides) und drück <b>Prüfen</b>. Mit <b>Neue Aufgaben</b> bekommst du immer neue Zahlen.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="score"><span id="sc">0 von 0 richtig</span><div class="bar"><i id="sb"></i></div></div>
+  <ol class="ex" id="ex"></ol>
+  <div class="actions">
+   <button id="check">Prüfen</button>
+   <button class="ghost" id="new">Neue Aufgaben</button>
+   <button class="ghost" id="show">Lösungen zeigen</button>
+  </div>
+  <p class="small" style="margin-top:14px">Passend zu Kapitel 8 „Dezimalschreibweise bei Größen“, Seiten 28–31.</p>
+ </div>
+</section>
+
+<script>
+{
+const G={
+ len:{n:'Länge',f:'Umrechnung 10 – außer m→km: 1000',c:'#ffd27a',u:[['mm',0],['cm',1],['dm',2],['m',3],['km',6]]},
+ mass:{n:'Masse',f:'Umrechnung 1000',c:'#9fc2ff',u:[['mg',0],['g',3],['kg',6],['t',9]]},
+ area:{n:'Fläche',f:'Umrechnung 100',c:'#ffb3a8',u:[['mm²',0],['cm²',2],['dm²',4],['m²',6],['a',8],['ha',10],['km²',12]]},
+ vol:{n:'Volumen',f:'Umrechnung 1000',c:'#b6e3a1',u:[['mm³',0],['cm³ (ml)',3],['dm³ (l)',6],['m³',9]]}
+};
+const VOLX={'ml':3,'l':6};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Treppen zeichnen */
+$('stairs').innerHTML=Object.values(G).map(g=>`<div class="st" style="--c:${g.c}"><h3>${g.n} <span>· ${g.f}</span></h3>${
+ g.u.map((u,i)=>{const d=i?g.u[i][1]-g.u[i-1][1]:0;const f=10**d;
+ return (i?`<div class="fac${d===3&&g===G.len?' warn':''}">↓ ·${f.toLocaleString('de-DE')}  ·  ↑ :${f.toLocaleString('de-DE')}  (${d} ${d===1?'Stelle':'Stellen'})</div>`:'')+
+ `<div class="step" style="padding-left:${i*14}px"><span class="pill">1 ${u[0]}</span></div>`}).join('')}</div>`).join('');
+
+/* exakte Dezimalrechnung mit BigInt */
+function parse(s){s=String(s).trim().replace(/\s/g,'').replace('.',',');if(!/^-?\d*(,\d*)?$/.test(s)||!/\d/.test(s))return null;
+ const neg=s[0]==='-';if(neg)s=s.slice(1);const[a,b='']=s.split(',');return norm({m:BigInt((a||'0')+b)*(neg?-1n:1n),s:b.length})}
+function norm(x){let{m,s}=x;if(s<0){m*=10n**BigInt(-s);s=0}while(s>0&&m%10n===0n){m/=10n;s--}return{m,s}}
+function shift(x,k){return norm({m:x.m,s:x.s-k})}
+function fmt(x){const neg=x.m<0n;let d=(neg?-x.m:x.m).toString();if(x.s>0){d=d.padStart(x.s+1,'0');d=d.slice(0,-x.s)+','+d.slice(-x.s)}
+ let[a,b]=d.split(',');if(a.length>4)a=a.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return(neg?'-':'')+a+(b?','+b:'')}
+const eq=(a,b)=>a&&b&&a.m===b.m&&a.s===b.s;
+const unitName=u=>u.split(' ')[0];
+
+/* Kommaschieber */
+const tg=$('tg'),tfrom=$('tfrom'),tto=$('tto');
+tg.innerHTML=Object.entries(G).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+function fillUnits(){const g=G[tg.value];const o=g.u.map((u,i)=>`<option value="${i}">${unitName(u[0])}</option>`).join('');tfrom.innerHTML=o;tto.innerHTML=o;
+ const p={len:[3,1],mass:[1,2],area:[3,1],vol:[2,1]}[tg.value];tfrom.value=p[0];tto.value=p[1]}
+tg.onchange=()=>{fillUnits();run()};
+function run(){const g=G[tg.value],x=parse($('tv').value);const a=+tfrom.value,b=+tto.value;
+ if(!x){$('chain').innerHTML='';$('say').textContent='Bitte eine Zahl eingeben, z. B. 3,5';return}
+ let h=`<span class="chip">${esc(fmt(x))} ${unitName(g.u[a][0])}</span>`;let cur=x;const dir=b>a?1:-1;
+ for(let i=a;i!==b;i+=dir){const d=Math.abs(g.u[i+dir][1]-g.u[i][1]);cur=shift(cur,dir>0?-d:d);
+  h+=`<span class="arr">${dir>0?':':'·'}${(10**d).toLocaleString('de-DE')}<br>${d}${dir>0?' ←':' →'}</span><span class="chip${i+dir===b?' last':''}">= ${esc(fmt(cur))} ${unitName(g.u[i+dir][0])}</span>`}
+ $('chain').innerHTML=h;const t=Math.abs(g.u[b][1]-g.u[a][1]);
+ $('say').textContent=a===b?'Gleiche Einheit – nichts zu tun.':`Insgesamt ${t} ${t===1?'Stelle':'Stellen'} nach ${b>a?'links (größere Einheit → kleinere Zahl)':'rechts (kleinere Einheit → größere Zahl)'}.`}
+$('tf').onsubmit=e=>{e.preventDefault();run()};[tfrom,tto].forEach(s=>s.onchange=run);
+fillUnits();run();
+
+/* Übungen */
+const rnd=n=>Math.floor(Math.random()*n);
+function randVal(){const m=BigInt(1+rnd(999));return norm({m,s:rnd(3)})}
+function convTask(gk){const g=G[gk];const name=u=>gk==='vol'?[['mm³'],['cm³','ml'],['dm³','l'],['m³']][g.u.indexOf(u)][rnd(gk==='vol'?2:1)]||unitName(u[0]):unitName(u[0]);
+ let i,j;do{i=rnd(g.u.length);j=rnd(g.u.length)}while(i===j||Math.abs(g.u[i][1]-g.u[j][1])>6);
+ const v=randVal(),ans=shift(v,g.u[i][1]-g.u[j][1]);const ui=name(g.u[i]),uj=name(g.u[j]);
+ return{q:`${fmt(v)} ${ui} = ☐ ${uj}`,a:ans,show:fmt(ans)+' '+uj,why:`${Math.abs(g.u[i][1]-g.u[j][1])} Stellen nach ${j>i?'links':'rechts'}`}}
+function unitTask(){const ks=Object.keys(G),gk=ks[rnd(4)],g=G[gk];let i,j;do{i=rnd(g.u.length);j=rnd(g.u.length)}while(i===j||Math.abs(g.u[i][1]-g.u[j][1])>4);
+ const v=randVal(),w=shift(v,g.u[i][1]-g.u[j][1]);return{q:`${fmt(v)} ☐ = ${fmt(w)} ${unitName(g.u[j][0])}`,unit:g.u.map(u=>unitName(u[0])),ua:unitName(g.u[i][0]),show:unitName(g.u[i][0]),why:'Welche Einheit passt? Zähl die Stellen.'}}
+const P=s=>parse(s);
+const SACH=[
+ {q:'1-€-Münze: 7,50 g = ☐ kg',a:P('0,0075'),show:'0,0075 kg',why:'3 Stellen nach links'},
+ {q:'Münze dick: 2,33 mm = ☐ m',a:P('0,00233'),show:'0,00233 m',why:'mm → m: 3 Stellen nach links'},
+ {q:'Münze breit: 23,25 mm = ☐ m',a:P('0,02325'),show:'0,02325 m',why:'mm → m: 3 Stellen nach links'},
+ {q:'Brückenschild: 3,5 t = ☐ kg',a:P('3500'),show:'3500 kg',why:'t → kg: 3 Stellen nach rechts'},
+ {q:'Brückenschild: 3,5 m = ☐ cm',a:P('350'),show:'350 cm',why:'m → cm: 2 Stellen nach rechts'},
+ {q:'Quader 80 cm · 50 cm · 1 m = ☐ m³',a:P('0,4'),show:'0,4 m³',why:'0,8 m · 0,5 m · 1 m = 0,4 m³'},
+ {q:'1,9 h = ☐ min',a:P('114'),show:'114 min',why:'1,9 · 60 = 114'},
+ {q:'1,05 h = ☐ min',a:P('63'),show:'63 min',why:'1,05 · 60 = 63'},
+ {q:'1/240 h = ☐ min',a:P('0,25'),show:'0,25 min',why:'60 : 240 = 0,25'},
+ {q:'Wasserflasche: 0,5 m³ = ☐ l',a:P('500'),show:'500 l',why:'m³ → dm³ (l): 3 Stellen nach rechts'}];
+const TABS=[['len','Länge'],['mass','Masse'],['area','Fläche'],['vol','Volumen'],['mix','Gemischt'],['sach','Sachaufgaben']];
+let cur='len',tasks=[];
+$('tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab" role="tab" id="t-${k}" data-k="${k}" aria-selected="${k===cur}">${n}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.k;
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));make()};
+function make(){if(cur==='sach')tasks=SACH.slice();
+ else if(cur==='mix')tasks=Array.from({length:8},(_,i)=>i%3===2?unitTask():convTask(Object.keys(G)[rnd(4)]));
+ else tasks=Array.from({length:8},()=>convTask(cur));
+ $('ex').innerHTML=tasks.map((t,i)=>{const [l,r]=t.q.split('☐');
+  const inp=t.unit?`<select id="a${i}" aria-label="Einheit ${i+1}"><option value="">?</option>${t.unit.map(u=>`<option>${esc(u)}</option>`).join('')}</select>`
+   :`<input id="a${i}" inputmode="decimal" autocomplete="off" aria-label="Antwort ${i+1}">`;
+  return`<li id="l${i}"><span class="num">${i+1}.</span><span class="q">${esc(l)}</span>${inp}<span class="q">${esc(r)}</span><span class="fb" id="f${i}"></span></li>`}).join('');
+ score(0)}
+function score(n){$('sc').textContent=`${n} von ${tasks.length} richtig`;$('sb').style.width=(tasks.length?n/tasks.length*100:0)+'%'}
+function check(reveal){let n=0;tasks.forEach((t,i)=>{const el=$('a'+i),li=$('l'+i),fb=$('f'+i);
+ if(reveal){if(t.unit)el.value=t.ua;else el.value=t.show.split(' ')[0]}
+ const ok=t.unit?el.value===t.ua:eq(parse(el.value),t.a);
+ li.className=el.value===''&&!reveal?'':ok?'r':'w';
+ fb.textContent=el.value===''&&!reveal?'':ok?'Richtig! '+(reveal?t.why:''):`Noch nicht. Tipp: ${t.why}`;if(ok)n++});score(reveal?0:n)}
+$('check').onclick=()=>check(false);$('show').onclick=()=>check(true);$('new').onclick=make;
+$('ex').addEventListener('keydown',e=>{if(e.key==='Enter')check(false)});
+make();
+}
+</script>
+<a href="../index.html" id="alba-menu-btn" aria-label="Menú" style="position:fixed;left:12px;bottom:12px;z-index:99999;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(15,23,42,.88);color:#e5e9f2;font:600 13px -apple-system,Segoe UI,sans-serif;text-decoration:none;border:1px solid #334155;box-shadow:0 4px 14px rgba(0,0,0,.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Menú</a>
+
+</body>
+</html>
