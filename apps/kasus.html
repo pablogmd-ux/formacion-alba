@@ -257,6 +257,7 @@ tr.r-akk td.chg{color:var(--akk)} tr.r-dat td.chg{color:var(--dat)} tr.r-gen td.
   </section>
 </div>
 
+<script src="../progreso.js"></script>
 <script>
 (function(){
 const ICON_OK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
@@ -347,7 +348,7 @@ function renderMC(set){
     shuffleSeed(it[1],idx+set.length).forEach(([txt,i])=>{
       const b=document.createElement('button');b.className='opt';b.textContent=txt;b.id=`o-${key}-${i}`;
       if(st){b.disabled=true;if(i===it[2])b.classList.add('right');if(i===st.pick&&!st.ok)b.classList.add('wrong')}
-      b.onclick=()=>{S[key]={ok:i===it[2],pick:i};save();renderMC(set);update()};
+      b.onclick=()=>{S[key]={ok:i===it[2],pick:i};Progreso.log(i===it[2],Progreso.tema(box),it[0]);save();renderMC(set);update()};
       opts.appendChild(b);
     });
     if(st)el.querySelector('.fbx').innerHTML=`<div class="fb ${st.ok?'ok':'bad'}">${st.ok?ICON_OK:ICON_BAD}<span><b>${st.ok?'Richtig.':'Fast. Correcto: '+it[1][it[2]]+'.'}</b> ${it[3]}</span></div>`;
@@ -368,7 +369,7 @@ function renderBuild(){
     shuffleSeed(parts,idx+3).forEach(([txt,pi])=>{if(st.seq.includes(pi))return;const c=document.createElement('button');c.className='chip';c.textContent=txt;c.onclick=()=>{st.seq.push(pi);st.done=null;save();renderBuild();update()};pool.appendChild(c)});
     const [chk,clr]=el.querySelectorAll('.row button');
     chk.disabled=st.seq.length!==parts.length||st.done===true;
-    chk.onclick=()=>{st.done=st.seq.every((v,i)=>v===i);save();renderBuild();update()};
+    chk.onclick=()=>{st.done=st.seq.every((v,i)=>v===i);Progreso.log(st.done,'Genitiv: Satzbau',parts.join(' '));save();renderBuild();update()};
     clr.onclick=()=>{st.seq=[];st.done=null;save();renderBuild();update()};
     if(st.done===true)el.querySelector('.fbx').innerHTML=`<div class="fb ok">${ICON_OK}<span><b>Perfekt.</b> Sujeto + verbo + während (Genitiv) + fecha + wegen (Genitiv).</span></div>`;
     if(st.done===false)el.querySelector('.fbx').innerHTML=`<div class="fb bad">${ICON_BAD}<span><b>Aún no.</b> Empieza por el sujeto y el verbo, y sigue el modelo: <i>${parts.join(' ')}</i> — prueba otra vez sin mirar.</span></div>`;
@@ -397,7 +398,7 @@ function renderCaps(){
       wbox.appendChild(b);
     });
     const chk=el.querySelector('.primary');chk.disabled=st.done===true;
-    chk.onclick=()=>{st.done=words.every(([w,noun,fixed],wi)=>fixed||(noun?st.on.includes(wi):!st.on.includes(wi)));save();renderCaps();update()};
+    chk.onclick=()=>{st.done=words.every(([w,noun,fixed],wi)=>fixed||(noun?st.on.includes(wi):!st.on.includes(wi)));Progreso.log(st.done,'Großschreibung',words.map(x=>x[0]).join(' '));save();renderCaps();update()};
     if(st.done===true)el.querySelector('.fbx').innerHTML=`<div class="fb ok">${ICON_OK}<span><b>Richtig.</b> Sustantivos en mayúscula, adjetivos en minúscula.</span></div>`;
     if(st.done===false){const nouns=words.filter(x=>x[1]).map(x=>cap(x[0]).replace(/[.!]/g,'')).join(', ');el.querySelector('.fbx').innerHTML=`<div class="fb bad">${ICON_BAD}<span><b>Revisa.</b> Los sustantivos son: ${nouns}. Truco: si puedes poner „der/die/das“ delante, es sustantivo.</span></div>`}
     box.appendChild(el);

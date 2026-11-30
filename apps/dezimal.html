@@ -133,6 +133,7 @@ table.pv td.dec{background:var(--accent-soft)}
   </section>
 </div>
 
+<script src="../progreso.js"></script>
 <script>
 // All values are stored as integers in units of 1/10000 to avoid rounding errors
 const U = 10000;
@@ -145,6 +146,7 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 let score = 0; try{ score = +localStorage.getItem('db_score')||0 }catch(e){}
 const addPoint = () => { score++; $('score').textContent=score; try{localStorage.setItem('db_score',score)}catch(e){} };
 $('score').textContent = score;
+const logOnce=(o,ok,t,d)=>{if(o.logged)return;o.logged=true;Progreso.log(ok,t,d)};
 
 // Tabs
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -212,6 +214,7 @@ function newAb(){
 $('abCheck').onclick=()=>{
   const v=parse($('abIn').value); const fb=$('abFb');
   if(v==null){ fb.innerHTML='<div class="fb hint">Schreibe eine Zahl mit Komma, z. B. 2,015.</div>'; return; }
+  logOnce(ab,v===ab.val,'Skala ablesen',fmt(ab.val));
   if(v===ab.val){ if(!ab.done){addPoint(); ab.done=true} fb.innerHTML=`<div class="fb ok pop">Richtig! Der Pfeil zeigt auf <b>${fmt(ab.val)}</b>.</div>`;
     $('abScale').innerHTML=drawLine(ab.L,{labels:'two',arrow:ab.i,arrowLabel:fmt(ab.val)}); }
   else { ab.tries++; fb.innerHTML=`<div class="fb no pop">Noch nicht. ${ab.tries>=2?hintText(ab.L)+` Zähle die Striche von der beschrifteten Zahl bis zum Pfeil.`:'Wie groß ist ein Skalenteil? Probier es nochmal.'}</div>`; }
@@ -231,6 +234,7 @@ function renderEi(marks){
   $('eiScale').innerHTML=drawLine(ei.L,{labels:'all',click:true,marks});
   $('eiScale').querySelectorAll('rect[data-i]').forEach(r=>r.onclick=()=>{
     const k=+r.dataset.i, v=ei.L.start+k*ei.L.step;
+    logOnce(ei,k===ei.i,'Skala eintragen',fmt(ei.val));
     if(k===ei.i){ if(!ei.done){addPoint();ei.done=true} renderEi([{i:k,c:'var(--good)'}]); $('eiFb').innerHTML=`<div class="fb ok pop">Super! ${fmt(ei.val)} sitzt genau richtig.</div>`; }
     else { renderEi([{i:k,c:'var(--bad)'}]); $('eiFb').innerHTML=`<div class="fb no pop">Du hast ${fmt(v)} markiert. ${v<ei.val?'Deine Zahl ist zu klein, geh weiter nach rechts.':'Deine Zahl ist zu groß, geh weiter nach links.'}</div>`; }
   });
@@ -265,11 +269,13 @@ $('brCheck').onclick=()=>{
   if(br.type==='d2b'){
     const n=parseInt($('brN').value), d=parseInt($('brD').value);
     if(!n||!d){ fb.innerHTML='<div class="fb hint">Fülle Zähler und Nenner aus.</div>'; return; }
+    logOnce(br,Math.round(n*U/d)===br.val && n*U%d===0,'Kommazahl in Bruch',fmt(br.val));
     if(Math.round(n*U/d)===br.val && n*U%d===0){ if(!br.done){addPoint();br.done=true} fb.innerHTML=`<div class="fb ok pop">Richtig! ${fmt(br.val)} = ${br.n}/${br.d}${n!==br.n?` (oder gekürzt ${n}/${d})`:''}.</div>`; }
     else fb.innerHTML=`<div class="fb no pop">Noch nicht. ${fmt(br.val)} hat ${(br.d+'').length-1} Stelle(n) nach dem Komma. Darum steht ${br.d} im Nenner. Achtung: 0,65 ist <b>65/100</b>, nicht 65/10.</div>`;
   } else {
     const v=parse($('brA').value);
     if(v==null){ fb.innerHTML='<div class="fb hint">Schreibe eine Zahl mit Komma.</div>'; return; }
+    logOnce(br,v===br.val,'Bruch in Kommazahl',br.n+'/'+br.d);
     if(v===br.val){ if(!br.done){addPoint();br.done=true} fb.innerHTML=`<div class="fb ok pop">Richtig! ${explainBr()}</div>`; }
     else fb.innerHTML=`<div class="fb no pop">Noch nicht. ${br.type==='spec'?`Tipp: ${br.n}/${br.d} = ${br.n} ÷ ${br.d}. Erweitere so, dass unten 10, 100 oder 1000 steht.`:`Zähle die Nullen im Nenner ${br.d}: so viele Stellen braucht die Zahl nach dem Komma.`}</div>`;
   }

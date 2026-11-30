@@ -95,6 +95,7 @@ input[type=text]{font:inherit;font-size:17px;min-height:44px;padding:8px 12px;bo
 <nav class="tabs" id="tabs" aria-label="Kapitel"></nav>
 <main id="main"></main>
 
+<script src="../progreso.js"></script>
 <script>
 {
 const N=s=>String(s).toLowerCase().normalize('NFC').replace(/[’‘`´]/g,"'").replace(/ß/g,'ss').replace(/[.!?,;:"„“]/g,'').replace(/\s+/g,' ').trim();
@@ -356,7 +357,7 @@ const mark=(qEl,i,ok)=>{
   const sol=x.o?x.o[x.a]:x.t[0];
   fb.className='fb '+(ok?'ok':'bad');
   fb.textContent=ok?('Richtig! '+(x.w||'')):('Leider nicht. Richtig: '+sol+(x.w?' – '+x.w:''));
-  if(!state.done.has(i)){state.done.add(i);if(ok)state.right++}
+  if(!state.done.has(i)){state.done.add(i);if(ok)state.right++;Progreso.log(ok,(TABS.find(t=>t.id===state.id)||{}).name,x.q)}
   const n=state.items.length;
   document.getElementById('m').style.width=(state.right/n*100)+'%';
   document.getElementById('cnt').textContent=state.right+' / '+n+' richtig';

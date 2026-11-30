@@ -44,6 +44,15 @@
   p{position:relative;z-index:1;color:rgba(255,255,255,.85);font-size:14px;line-height:1.4;font-weight:600}
   .go{position:absolute;z-index:1;right:16px;top:20px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
   .go svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .plan{border-radius:22px;padding:20px 22px;margin-bottom:30px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+  .plan .sec{margin-bottom:6px}
+  .plan .msg{color:#cbd5e1;font-size:14px;font-weight:600;margin:0 0 14px;line-height:1.45}
+  .plan ul{list-style:none;display:grid;gap:10px}
+  .plan li a{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 35%,transparent),color-mix(in srgb,var(--c2) 25%,transparent));border:1px solid rgba(255,255,255,.12)}
+  .plan li .n{flex:none;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:800}
+  .plan li b{display:block;font-size:16px}
+  .plan li small{display:block;color:rgba(255,255,255,.78);font-size:13px;font-weight:600;margin-top:2px}
+  .plan li .pct{margin-left:auto;font-weight:800;font-size:14px;opacity:.9}
   footer{color:var(--mut);font-size:12px;text-align:center;margin-top:10px}
 </style>
 </head>
@@ -54,9 +63,11 @@
     <div><div class="hi" id="saludo">Hallo</div><h1>Alba, ¿qué practicamos hoy?</h1></div>
   </header>
   <div class="meta"><span class="pill" id="estado"><span class="dot"></span><span>Comprobando…</span></span><span class="pill" id="cuenta"></span></div>
+  <div id="plan"></div>
   <div id="secciones"></div>
   <footer>Funciona sin internet una vez abierta · se actualiza sola al conectarse</footer>
 </div>
+<script src="progreso.js"></script>
 <script>
 // === LISTA DE APPS: para añadir una, una línea aquí + archivo en /apps + ruta en sw.js ===
 const APPS = [
@@ -101,6 +112,26 @@ document.getElementById('secciones').innerHTML=Object.keys(AREAS).filter(a=>APPS
 const est=document.getElementById('estado');
 function pinta(){est.classList.toggle('off',!navigator.onLine);est.lastChild.textContent=navigator.onLine?'Al día':'Sin conexión';}
 addEventListener('online',pinta);addEventListener('offline',pinta);pinta();
+
+// === PARA REPASAR: plan que prepara Claude en la hoja; si no hay, los temas con más fallos de las últimas 3 semanas ===
+I.diana='<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>';
+function urlDe(app){const a=APPS.find(x=>x.url.indexOf(app+'.html')>=0);return a?a.url:'#';}
+function pintaPlan(p){
+  let items=[],msg='';
+  if(p&&p.items&&p.items.length){items=p.items.slice(0,5);msg=p.mensaje||'';}
+  else{
+    items=Progreso.resumen(21).filter(r=>r.n>=4&&r.pct<75).sort((a,b)=>a.pct-b.pct).slice(0,4)
+      .map(r=>({area:r.area,tema:r.tema,motivo:r.ok+' de '+r.n+' bien en las últimas semanas',app:r.app,pct:r.pct}));
+    msg=items.length?'Estos temas son los que más se te resisten. Un ratito con cada uno:':'';
+  }
+  const box=document.getElementById('plan');
+  if(!items.length){box.innerHTML='';return;}
+  box.innerHTML=`<div class="plan"><div class="sec" style="--c:#f59e0b;--c2:#ef4444"><div class="badge">${svg('diana')}</div><h2>Hoy te toca repasar</h2></div>
+    ${msg?`<p class="msg">${msg}</p>`:''}<ul>${items.map((x,i)=>{const A=AREAS[x.area]||{c:'#64748b',c2:'#334155'};
+      return `<li style="--c:${A.c};--c2:${A.c2}"><a href="${x.url||urlDe(x.app)}"><span class="n">${i+1}</span><span><b>${x.tema}</b><small>${x.area?x.area+' · ':''}${x.motivo||''}</small></span>${x.pct!=null?`<span class="pct">${x.pct}%</span>`:''}</a></li>`}).join('')}</ul></div>`;
+}
+pintaPlan(null);
+Progreso.plan().then(pintaPlan);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 </script>
 </body>

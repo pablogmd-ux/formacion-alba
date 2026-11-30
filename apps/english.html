@@ -158,6 +158,8 @@ table.forms input{min-width:110px}
 <main id="main"></main>
 </div>
 
+<script src="../progreso.js"></script>
+<script>Progreso.autoFeedback();</script>
 <script>
 // ---------- helpers ----------
 function normalize(s){
@@ -884,7 +886,7 @@ function buildGapText(title,hint,paragraphs,id,opts={}){
   const cl=el("button",{class:"btn ghost",type:"button"},"Borrar");cl.onclick=()=>render();
   const fb=el("div",{class:"fb"});
   c.onclick=()=>{let got=0;const wrong=[];box.querySelectorAll("input").forEach(i=>{
-      const k=+i.dataset.i;const ok=raw(i.value).replace(/\s+/g," ")===gaps[k].toLowerCase();
+      const k=+i.dataset.i;const ok=raw(i.value).replace(/\s+/g," ")===gaps[k].toLowerCase();if(i.value.trim()&&!i._lg){i._lg=1;Progreso.log(ok,title,gaps[k])}
       i.className="gap "+(ok?"right":"wrong");if(ok)got++;else wrong.push(`(${k+1}) ${gaps[k]}`)});
     fb.className="fb "+(wrong.length?"no":"ok");fb.textContent=wrong.length?"Answers: "+wrong.join("  ·  "):"All correct!";
     scoreLine(card,got,gaps.length,id)};
@@ -983,7 +985,7 @@ function buildVocab(){
       const o=el("div",{class:"opts"});const fb=el("div",{class:"fb"});
       opts.forEach(x=>{const b=el("button",{class:"opt",type:"button"},esc(x[B]));
         b.onclick=()=>{o.querySelectorAll("button").forEach(y=>{y.disabled=true;if(y.textContent===w[B])y.classList.add("right")});
-          if(x[B]===w[B]){got++;fb.className="fb ok";fb.textContent="Correct!"}else{b.classList.add("wrong");fb.className="fb no";fb.textContent=`${w[0]} = ${w[1]}`}
+          Progreso.log(x[B]===w[B],"Vocabulary quiz",w[0]);if(x[B]===w[B]){got++;fb.className="fb ok";fb.textContent="Correct!"}else{b.classList.add("wrong");fb.className="fb no";fb.textContent=`${w[0]} = ${w[1]}`}
           const nx=el("button",{class:"btn",type:"button",style:"margin-top:14px"},i===items.length-1?"See my score":"Next word");
           nx.onclick=()=>{i++;step()};box.appendChild(nx);nx.focus();};
         o.appendChild(b)});

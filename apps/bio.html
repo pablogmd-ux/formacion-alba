@@ -348,6 +348,7 @@ footer{text-align:center;color:var(--tx3);font-size:12px;padding:26px 16px}
 
 </div>
 <footer>Material nach dem Diagnosebogen „Ernährung" · Biologie heute, Westermann (S. 67/69/71)</footer>
+<script src="../progreso.js"></script>
 <script>
 "use strict";
 var $=function(s,r){return (r||document).querySelector(s)},
@@ -441,7 +442,7 @@ function checkBin(id){
   var d=BINS[id],ok=0,tot=d.items.length;
   $$("#"+id+"-bins .it").forEach(function(sp){
     var i=sp.dataset.i,right=d.items[i][1]===d.place[i];
-    sp.classList.add(right?"ok":"no");if(right)ok++;
+    sp.classList.add(right?"ok":"no");if(right)ok++;Progreso.log(right,Progreso.tema($("#"+id)),d.items[i][0]);
     if(!right)sp.textContent=d.items[i][0]+" → "+d.cats[d.items[i][1]];
   });
   var f=$("#"+id+"-fb");f.className="fb show "+(ok===tot?"ok":"no");
@@ -477,6 +478,7 @@ function checkOrd(id){
   $$("#"+id+"-slots .slot").forEach(function(s,i){
     if(d.cur[i]){var r=d.cur[i].t===d.sol[i];s.classList.add(r?"ok":"no");if(r)ok++;}
   });
+  Progreso.log(ok===d.sol.length,Progreso.tema($("#"+id)),"Reihenfolge "+ok+"/"+d.sol.length);
   var f=$("#"+id+"-fb");f.className="fb show "+(ok===d.sol.length?"ok":"no");
   f.innerHTML= ok===d.sol.length ? T("ord_ok") : T("ord_part",ok,d.sol.length,d.sol.join(" → "));
 }
@@ -531,7 +533,7 @@ function buildMC(id,pool,n){
       $$(".opt",c).forEach(function(x,j){
         if(j===qs[i].a)x.classList.add("ok");else if(x===b)x.classList.add("no");else x.classList.add("dim")});
       var f=$("[data-e]",c);f.className="fb show "+(right?"ok":"no");f.textContent=(right?T("mc_ok"):T("mc_no"))+qs[i].e;
-      st.done++;if(right)st.ok++;
+      st.done++;if(right)st.ok++;Progreso.log(right,id==="qt"?"Test":Progreso.tema(c),qs[i].q);
       if(id==="q1")$("#q1-sc").textContent=st.ok+" / "+st.done;
       if(id==="qt"){$("#tbar").style.width=(st.done/st.tot*100)+"%";$("#tinfo").textContent=T("t_count",st.done,st.tot);}
     }});

@@ -173,6 +173,7 @@ ol.ex{list-style:none;padding:0;margin:0;display:grid;gap:10px}
  </div>
 </section>
 
+<script src="../progreso.js"></script>
 <script>
 {
 const G={
@@ -255,6 +256,7 @@ function score(n){$('sc').textContent=`${n} von ${tasks.length} richtig`;$('sb')
 function check(reveal){let n=0;tasks.forEach((t,i)=>{const el=$('a'+i),li=$('l'+i),fb=$('f'+i);
  if(reveal){if(t.unit)el.value=t.ua;else el.value=t.show.split(' ')[0]}
  const ok=t.unit?el.value===t.ua:eq(parse(el.value),t.a);
+ if(!reveal&&el.value!==''&&!t._lg){t._lg=1;Progreso.log(ok,(TABS.find(x=>x[0]===cur)||[])[1],t.q)}
  li.className=el.value===''&&!reveal?'':ok?'r':'w';
  fb.textContent=el.value===''&&!reveal?'':ok?'Richtig! '+(reveal?t.why:''):`Noch nicht. Tipp: ${t.why}`;if(ok)n++});score(reveal?0:n)}
 $('check').onclick=()=>check(false);$('show').onclick=()=>check(true);$('new').onclick=make;

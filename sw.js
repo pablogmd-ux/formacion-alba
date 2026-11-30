@@ -1,7 +1,7 @@
 // Cambia el número de versión cada vez que subas cambios, para forzar la actualización
-const VERSION = 'alba-v5';
+const VERSION = 'alba-v6';
 const ARCHIVOS = [
-  './', './index.html', './manifest.json',
+  './', './index.html', './manifest.json', './progreso.js',
   './apps/english.html', './apps/deutsch.html', './apps/kasus.html', './apps/deutsch-ka2.html',
   './apps/bruch-trainer.html', './apps/dezimal.html', './apps/komma-treppe.html', './apps/bio.html'
 ];
@@ -18,6 +18,7 @@ self.addEventListener('activate', e => {
 // Primero internet (para tener lo último); si no hay conexión, usa la copia guardada
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== location.origin) return; // la hoja de Google va siempre directa
   e.respondWith(
     fetch(e.request).then(r => {
       const copia = r.clone();

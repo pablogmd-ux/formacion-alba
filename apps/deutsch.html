@@ -60,6 +60,7 @@
 <nav id="nav"></nav>
 <main id="main"></main>
 
+<script src="../progreso.js"></script>
 <script>
 /* ---------- Hilfsfunktionen ---------- */
 function normalize(s){
@@ -302,7 +303,7 @@ function renderItems(items,container,opts={}){
     q.innerHTML=`<div class="num">Aufgabe ${i+1}${opts.showCat?cat:""}</div><div class="text">${it.t}</div>`;
     const fb=document.createElement('div');fb.className='fb';
     const mark=(ok,correct)=>{
-      if(it._done)return; it._done=true; state.done++; if(ok)state.right++;
+      if(it._done)return; it._done=true; state.done++; if(ok)state.right++; Progreso.log(ok,it.cat&&DB[it.cat]?DB[it.cat].title:Progreso.tema(container),it.t);
       if(it.cat){const c=state.byCat[it.cat]||(state.byCat[it.cat]={r:0,n:0});c.n++;if(ok)c.r++;}
       fb.textContent=ok?"Richtig!":"Falsch. Richtig: "+correct; fb.className='fb '+(ok?'ok':'bad');
       if(opts.onAnswer)opts.onAnswer(state);

@@ -219,6 +219,7 @@
   </section>
 </main>
 
+<script src="../progreso.js"></script>
 <script>
 /* ---------- helpers ---------- */
 const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -576,7 +577,7 @@ function check(){
     }
   }
   round.answered=true; round.i++; if(ok)round.ok++;
-  const s=stats[round.id]||{n:0,ok:0}; s.n++; if(ok)s.ok++; stats[round.id]=s; saveStats();
+  const s=stats[round.id]||{n:0,ok:0}; s.n++; if(ok)s.ok++; stats[round.id]=s; saveStats(); Progreso.log(ok,round.title,c.q);
   const fb=document.getElementById('feedback');
   fb.innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Richtig!':'Leider falsch.'}</b><div class="sol">Lösung: ${c.sol}</div>${!ok&&c.hint?`<div class="hint">Tipp: ${c.hint}</div>`:''}</div>
     <div style="margin-top:12px"><button class="btn" onclick="nextStep()">${round.i>=round.total?'Ergebnis anzeigen':'Weiter'}</button></div>`;
