@@ -2980,6 +2980,9 @@ function render(){
 }
 current=GROUPS[0].sections[0].id;
 group="tests";
+// Enlace directo desde "Hoy te toca repasar": english.html#compsent abre esa sección
+(function(){const h=decodeURIComponent((location.hash||"").slice(1));if(!h)return;
+  for(const g of GROUPS)for(const s of g.sections)if(s.id===h||(s.subs&&s.subs.includes(h))){group=g.id;current=s.id;return}})();
 render();
 initCaps();
 </script>

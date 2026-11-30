@@ -115,7 +115,7 @@ addEventListener('online',pinta);addEventListener('offline',pinta);pinta();
 
 // === PARA REPASAR: plan que prepara Claude en la hoja; si no hay, los temas con más fallos de las últimas 3 semanas ===
 I.diana='<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>';
-function urlDe(app){const a=APPS.find(x=>x.url.indexOf(app+'.html')>=0);return a?a.url:'#';}
+function urlDe(app){const [n,h]=String(app||'').split('#');const a=APPS.find(x=>x.url.indexOf(n+'.html')>=0);return a?a.url+(h?'#'+h:''):'#';}
 function pintaPlan(p){
   let items=[],msg='';
   if(p&&p.items&&p.items.length){items=p.items.slice(0,5);msg=p.mensaje||'';}
