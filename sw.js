@@ -1,9 +1,9 @@
 // Cambia el número de versión cada vez que subas cambios, para forzar la actualización
-const VERSION = 'alba-v6';
+const VERSION = 'alba-v7';
 const ARCHIVOS = [
   './', './index.html', './manifest.json', './progreso.js',
   './apps/english.html', './apps/deutsch.html', './apps/kasus.html', './apps/deutsch-ka2.html',
-  './apps/bruch-trainer.html', './apps/dezimal.html', './apps/komma-treppe.html', './apps/bio.html'
+  './apps/bruch-trainer.html', './apps/dezimal.html', './apps/komma-treppe.html', './apps/winkel.html', './apps/bio.html'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c =>

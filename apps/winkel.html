@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winkel-Werkstatt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, wie eine gute Nachhilfelehrerin
+   IDEA: das Geodreieck auf dem Arbeitsblatt – messen, zeichnen, rechnen
+   PICTURE: ein großes Geodreieck-Halbrund mit zwei Schenkeln und Winkelbogen; in den Übungen ein echtes, drehbares Geodreieck
+   COLOUR and TYPE: Heftblau, Textmarker-Gelb, Koralle; Nunito
+   LAYOUT: Hero, Winkelarten, Messen-Anleitung, Übungen mit Tabs (eine Aufgabe nach der anderen) */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1724);--ink:light-dark(#14213d,#e8eefb);--soft:light-dark(#f2f5fb,#182338);
+--line:light-dark(#d9e0ee,#2a3852);--blue:light-dark(#1f4fa3,#7aa7ff);--deep:light-dark(#163a7a,#13274d);
+--yel:#ffd23f;--coral:light-dark(#e5484d,#ff7a7e);--ok:light-dark(#1d8a4e,#4cd38a);--mute:light-dark(#55627a,#9aa8c2);
+--geo:light-dark(rgba(120,180,255,.22),rgba(120,180,255,.16));--geoline:light-dark(#1f4fa3,#9cc0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0 0 14px;font-weight:900;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+.hero{background:var(--deep);color:#fff}
+.hero p{color:#dbe6ff}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center}
+.tag{display:inline-block;background:var(--yel);color:#14213d;font-weight:800;border-radius:999px;padding:4px 14px;margin-bottom:12px;font-size:15px}
+.scene{width:100%;height:auto;display:block}
+.sweep{transform-origin:260px 230px;animation:sw 6s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.sweep{animation:none}}
+.mem{display:inline-block;background:var(--yel);color:#14213d;font-weight:800;border-radius:10px;padding:8px 14px;margin-top:14px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.kind{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.kind svg{width:100%;max-width:150px;height:auto}
+.kind b{display:block;font-size:17px}.kind span{color:var(--mute);font-weight:700;font-size:15px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;counter-reset:s}
+.st{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px 56px;position:relative}
+.st::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;display:grid;place-items:center}
+.note{border-left:5px solid var(--coral);background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:16px}
+.note b{color:var(--coral)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.fact{border:2px solid var(--line);border-radius:16px;padding:14px}
+.fact .f{font-size:22px;font-weight:900;color:var(--blue)}
+/* Übungen */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:0;padding:8px 18px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.tab{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:focus-visible,input:focus,select:focus{outline:3px solid var(--yel);outline-offset:1px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,3vw,26px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:760px){.card{grid-template-columns:1fr}}
+.fig{background:var(--bg);border-radius:16px;border:1px solid var(--line);touch-action:none}
+.fig svg{width:100%;height:auto;display:block}
+.task{font-size:20px;font-weight:800;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+label{font-size:14px;font-weight:700;color:var(--mute);display:grid;gap:4px}
+input,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;width:8em}
+select{width:auto}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.choices button{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-size:15px}
+.choices button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.fb{min-height:1.6em;font-weight:800;margin:6px 0 10px}
+.fb.r{color:var(--ok)}.fb.w{color:var(--coral)}
+.score{display:flex;gap:12px;align-items:center;font-weight:800;margin-bottom:14px;flex-wrap:wrap}
+.bar{flex:1 1 160px;height:12px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.small{font-size:14px;color:var(--mute)}
+.sw{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-top:8px;color:var(--mute)}
+.sw input{width:22px;min-height:22px}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap top">
+  <div>
+   <span class="tag">Mathe · III Winkel messen und zeichnen</span>
+   <h1>Winkel-Werkstatt</h1>
+   <p>Winkel schätzen, mit dem Geodreieck messen, selbst zeichnen und ausrechnen – wie auf dem Trainingsblatt, nur dass die App sofort sagt, ob es stimmt.</p>
+  </div>
+  <svg class="scene" viewBox="0 0 520 270" role="img" aria-label="Ein Geodreieck misst einen Winkel zwischen zwei Schenkeln">
+   <g id="heroGeo"></g>
+   <line x1="260" y1="230" x2="500" y2="230" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>
+   <g class="sweep">
+    <line x1="260" y1="230" x2="95" y2="58" stroke="#ff7a7e" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="95" cy="58" r="9" fill="#ff7a7e"/>
+   </g>
+   <path d="M310 230 A50 50 0 0 0 225 194" fill="none" stroke="#ffd23f" stroke-width="5"/>
+   <text x="286" y="198" font-size="26" font-weight="900" fill="#ffd23f">α</text>
+   <circle cx="260" cy="230" r="9" fill="#fff"/><text x="248" y="262" font-size="18" font-weight="900" fill="#fff">S</text>
+  </svg>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Die Winkelarten</h2>
+  <div class="kinds" id="kinds"></div>
+  <div class="mem">Erst schätzen: Ist der Winkel kleiner oder größer als ein rechter Winkel (90°)?</div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>So misst du mit dem Geodreieck</h2>
+  <div class="howto">
+   <div class="st"><h3>Schätzen</h3>Spitz, stumpf oder überstumpf? Schreib eine Zahl auf, bevor du misst.</div>
+   <div class="st"><h3>Nullpunkt auf den Scheitel</h3>Der Mittelpunkt der langen Kante liegt genau auf dem Scheitelpunkt S.</div>
+   <div class="st"><h3>Kante auf einen Schenkel</h3>Die lange Kante (0°-Linie) liegt genau auf einem Schenkel.</div>
+   <div class="st"><h3>Richtige Skala ablesen</h3>Lies die Skala, die auf diesem Schenkel bei <b>0</b> anfängt, bis zum anderen Schenkel.</div>
+  </div>
+  <div class="note"><b>Typische Fehler:</b><br>
+   1. <b>Falsche Skala:</b> Das Geodreieck hat zwei Zahlenreihen. Bei einem stumpfen Winkel kommt z. B. 110° heraus, nicht 70°. Deine Schätzung hilft dir, den Fehler zu bemerken.<br>
+   2. <b>Überstumpfe Winkel</b> (größer als 180°) kann man nicht direkt messen: miss den kleinen Winkel und rechne <b>360° − kleiner Winkel</b>. Beispiel: 60° gemessen → 360° − 60° = 300°.<br>
+   3. Bei <b>∢ABC</b> steht der Scheitel immer in der Mitte (hier B).</div>
+  <div class="facts">
+   <div class="fact"><div class="f">α + β = 180°</div>Nebenwinkel an einer Geraden ergeben zusammen einen gestreckten Winkel. β = 105° → α = 180° − 105° = 75°.</div>
+   <div class="fact"><div class="f">α + β + γ = 180°</div>Die drei Winkel im Dreieck. Der größte Winkel entscheidet: spitz-, recht- oder stumpfwinklig.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Jetzt du: Übungen</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="score"><span id="sc">0 von 0 richtig</span><div class="bar"><i id="sb"></i></div></div>
+  <div class="card">
+   <div class="fig" id="fig"></div>
+   <div>
+    <div class="task" id="task"></div>
+    <div id="inputs"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="row">
+     <button id="check">Prüfen</button>
+     <button class="ghost" id="next">Nächste Aufgabe</button>
+     <button class="ghost" id="sol">Lösung</button>
+    </div>
+    <div id="extra"></div>
+   </div>
+  </div>
+  <p class="small" style="margin-top:14px">Passend zum Trainingsblatt „III Winkel messen und zeichnen, Winkel bis 180° – Winkeleinteilung“.</p>
+ </div>
+</section>
+
+<script src="../progreso.js"></script>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=(cx,cy,r,deg)=>[cx+r*Math.cos(deg*Math.PI/180),cy-r*Math.sin(deg*Math.PI/180)];
+const f=n=>(+n).toFixed(1);
+
+/* Geodreieck-Halbrund: Mittelpunkt (cx,cy), Radius r, 0°-Linie in Richtung rot (Grad, mathematisch) */
+function geo(cx,cy,r,rot,opt={}){
+ let s=`<g transform="rotate(${-rot} ${cx} ${cy})">`;
+ const [ax,ay]=P(cx,cy,r,0),[bx,by]=P(cx,cy,r,180);
+ s+=`<path d="M${f(bx)} ${f(by)} A${r} ${r} 0 0 1 ${f(ax)} ${f(ay)} Z" fill="${opt.fill||'var(--geo)'}" stroke="${opt.col||'var(--geoline)'}" stroke-width="2"/>`;
+ for(let d=0;d<=180;d++){
+  const L=d%10===0?14:d%5===0?9:5;if(r<120&&d%5)continue;
+  const [x1,y1]=P(cx,cy,r,d),[x2,y2]=P(cx,cy,r-L,d);
+  s+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${opt.col||'var(--geoline)'}" stroke-width="${d%10?1:1.6}"/>`;
+  if(d%10===0&&opt.labels!==false){
+   const [tx,ty]=P(cx,cy,r-25,d),[ux,uy]=P(cx,cy,r-44,d);
+   s+=`<text x="${f(tx)}" y="${f(ty)}" font-size="${r<120?9:11}" font-weight="800" fill="${opt.col||'var(--geoline)'}" text-anchor="middle" dominant-baseline="middle">${d}</text>`;
+   if(r>=120)s+=`<text x="${f(ux)}" y="${f(uy)}" font-size="9" font-weight="700" fill="var(--coral)" text-anchor="middle" dominant-baseline="middle">${180-d}</text>`;
+  }
+ }
+ s+=`<line x1="${f(bx)}" y1="${f(by)}" x2="${f(ax)}" y2="${f(ay)}" stroke="${opt.col||'var(--geoline)'}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3" fill="${opt.col||'var(--geoline)'}"/></g>`;
+ return s;
+}
+$('heroGeo').innerHTML=geo(260,230,200,0,{col:'#9cc0ff',fill:'rgba(156,192,255,.14)'});
+
+/* Bogen von Richtung a1 gegen den Uhrzeigersinn um w Grad */
+function arc(cx,cy,r,a1,w,col){
+ const [x1,y1]=P(cx,cy,r,a1),[x2,y2]=P(cx,cy,r,a1+w);
+ return `<path d="M${f(x1)} ${f(y1)} A${r} ${r} 0 ${w>180?1:0} 0 ${f(x2)} ${f(y2)}" fill="none" stroke="${col}" stroke-width="4"/>`;
+}
+function ray(cx,cy,len,a,col){const [x,y]=P(cx,cy,len,a);return `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`}
+function angleSvg(w,rot,o={}){
+ const cx=200,cy=200,L=185;let s='';
+ if(o.geo){s+=w>180?geo(cx,cy,150,rot+w):geo(cx,cy,150,rot)}
+ s+=ray(cx,cy,L,rot,'var(--ink)')+ray(cx,cy,L,rot+w,'var(--ink)');
+ s+=w===90?(()=>{const [a,b]=P(cx,cy,26,rot),[c,d]=P(cx,cy,26*Math.SQRT2,rot+45),[e,g]=P(cx,cy,26,rot+90);return `<path d="M${f(a)} ${f(b)} L${f(c)} ${f(d)} L${f(e)} ${f(g)}" fill="none" stroke="var(--coral)" stroke-width="4"/>`})():arc(cx,cy,o.geo?40:48,rot,w,'var(--coral)');
+ const [lx,ly]=P(cx,cy,o.geo?60:74,rot+w/2);
+ s+=`<text x="${f(lx)}" y="${f(ly)}" font-size="24" font-weight="900" fill="var(--coral)" text-anchor="middle" dominant-baseline="middle">${o.name||'α'}</text>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/>`;
+ return `<svg viewBox="0 0 400 400" role="img" aria-label="Winkel">${s}</svg>`;
+}
+
+/* Winkelarten-Karten */
+const KINDS=[['spitzer Winkel','0° < α < 90°',50],['rechter Winkel','α = 90°',90],['stumpfer Winkel','90° < α < 180°',135],['gestreckter Winkel','α = 180°',180],['überstumpfer Winkel','180° < α < 360°',250],['Vollwinkel','α = 360°',359.5]];
+$('kinds').innerHTML=KINDS.map(([n,r,w])=>`<div class="kind">${angleSvg(w,w>180?-10:0).replace('viewBox="0 0 400 400"','viewBox="0 0 400 400" width="150"').replace('font-size="24"','font-size="46"').replace(/stroke-width="5"/g,'stroke-width="9"')}<b>${n}</b><span>${r}</span></div>`).join('');
+function kindOf(w){return w<90?0:w===90?1:w<180?2:w===180?3:w<360?4:5}
+
+/* Aufgaben */
+const TABS=[['mess','Winkel messen'],['art','Winkelart'],['zeich','Winkel zeichnen'],['neben','Nebenwinkel'],['drei','Dreiecke']];
+let cur='mess',T=null,ok=0,tot=0;
+$('tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${k===cur}">${n}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.k;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));ok=tot=0;score();make()};
+function score(){$('sc').textContent=`${ok} von ${tot} richtig`;$('sb').style.width=(tot?ok/tot*100:0)+'%'}
+const KN=['spitz','recht','stumpf','gestreckt','überstumpf','Vollwinkel'];
+const choiceHtml=(arr,id)=>`<div class="choices" id="${id}">${arr.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${c}</button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.choices button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const picked=id=>{const b=document.querySelector(`#${id} [aria-pressed=true]`);return b?+b.dataset.i:-1};
+const num=id=>{const v=$(id).value.replace(',','.').replace('°','').trim();return v===''?NaN:+v};
+
+const MAKE={
+ mess(){
+  const reflex=Math.random()<.25;const w=reflex?rnd(200,340):rnd(15,170);const rot=rnd(0,359);
+  T={w,rot,geo:true,q:`Miss den Winkel α (${reflex?'Tipp: größer als 180°':'mit dem Geodreieck'}).`};
+  $('inputs').innerHTML=`<div class="row"><label>geschätzt<input id="e" inputmode="numeric" placeholder="°"></label><label>gemessen<input id="v" inputmode="numeric" placeholder="°"></label></div>${choiceHtml(KN.slice(0,5),'k')}`;
+  $('extra').innerHTML=`<label class="sw"><input type="checkbox" id="g" checked> Geodreieck anzeigen</label>`;
+  $('g').onchange=()=>{T.geo=$('g').checked;draw()};
+ },
+ art(){
+  const pool=[rnd(5,89),90,rnd(91,179),180,rnd(181,359),360,rnd(10,80),rnd(100,170)];const w=pool[rnd(0,pool.length-1)];const show=Math.random()<.5&&w<360;
+  T={w,rot:rnd(0,359),pic:show,q:show?'Welche Winkelart ist das?':`Welche Winkelart hat α = ${w}°?`};
+  $('inputs').innerHTML=choiceHtml(KN,'k');$('extra').innerHTML='';
+ },
+ zeich(){
+  const w=rnd(2,34)*5+(Math.random()<.4?rnd(1,4):0);T={w:Math.min(w,175),cur:30,q:''};T.q=`Zeichne α = ${T.w}°. Zieh den roten Punkt.`;
+  $('inputs').innerHTML='<p class="small">Lies am Geodreieck ab – die Gradzahl wird erst beim Prüfen verraten.</p>';$('extra').innerHTML='';
+ },
+ neben(){
+  const b=rnd(91,178),rev=Math.random()<.3;T={b,a:180-b,rev,q:rev?`α = ${180-b}°. Berechne β.`:`β = ${b}°. Berechne α.`};
+  $('inputs').innerHTML=`<div class="row"><label>${rev?'β':'α'} =<input id="v" inputmode="numeric" placeholder="°"></label></div>`;$('extra').innerHTML='';
+ },
+ drei(){
+  let a,b,c;const t=rnd(0,2);
+  if(t===1){a=90;b=rnd(15,70)}else if(t===2){a=rnd(95,140);b=rnd(10,180-a-10)}else{do{a=rnd(40,85);b=rnd(40,85)}while(180-a-b>=90||180-a-b<10)}
+  c=180-a-b;const arr=[a,b].sort(()=>Math.random()-.5);
+  T={a:arr[0],b:arr[1],c,typ:Math.max(a,b,c)<90?0:Math.max(a,b,c)===90?1:2,q:`Im Dreieck ist α = ${arr[0]}° und β = ${arr[1]}°. Berechne γ und bestimme die Dreiecksart.`};
+  $('inputs').innerHTML=`<div class="row"><label>γ =<input id="v" inputmode="numeric" placeholder="°"></label></div>${choiceHtml(['spitzwinklig','rechtwinklig','stumpfwinklig'],'k')}`;$('extra').innerHTML='';
+ }
+};
+
+function draw(){
+ const F=$('fig');
+ if(cur==='mess')F.innerHTML=angleSvg(T.w,T.rot,{geo:T.geo});
+ else if(cur==='art')F.innerHTML=T.pic?angleSvg(T.w,T.rot):`<svg viewBox="0 0 400 400"><text x="200" y="215" text-anchor="middle" font-size="64" font-weight="900" fill="var(--coral)">α = ${T.w}°</text></svg>`;
+ else if(cur==='zeich'){
+  const cx=200,cy=230,s=geo(cx,cy,180,0)+ray(cx,cy,190,0,'var(--ink)')+ray(cx,cy,190,T.cur,'var(--coral)')+arc(cx,cy,36,0,T.cur,'var(--coral)');
+  const [hx,hy]=P(cx,cy,190,T.cur);
+  F.innerHTML=`<svg viewBox="0 0 400 250" id="zs">${s}<circle cx="${f(hx)}" cy="${f(hy)}" r="14" fill="var(--coral)" stroke="#fff" stroke-width="3" style="cursor:grab"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/></svg>`;
+ }
+ else if(cur==='neben'){
+  const cx=200,cy=200,ang=T.rev?180-T.a:T.a;
+  F.innerHTML=`<svg viewBox="0 0 400 260"><line x1="20" y1="${cy}" x2="380" y2="${cy}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>${ray(cx,cy,170,T.a,'var(--ink)')}${arc(cx,cy,56,0,T.a,'var(--coral)')}${arc(cx,cy,46,T.a,180-T.a,'var(--blue)')}
+   <text x="${f(P(cx,cy,84,T.a/2)[0])}" y="${f(P(cx,cy,84,T.a/2)[1])}" font-size="24" font-weight="900" fill="var(--coral)" text-anchor="middle" dominant-baseline="middle">α</text>
+   <text x="${f(P(cx,cy,78,T.a+(180-T.a)/2)[0])}" y="${f(P(cx,cy,78,T.a+(180-T.a)/2)[1])}" font-size="24" font-weight="900" fill="var(--blue)" text-anchor="middle" dominant-baseline="middle">β</text><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/></svg>`;
+ }
+ else{
+  F.innerHTML=`<svg viewBox="0 0 400 260"><path d="M40 220 L360 220 L150 50 Z" fill="var(--geo)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><text x="70" y="205" font-size="24" font-weight="900" fill="var(--coral)">α</text><text x="310" y="205" font-size="24" font-weight="900" fill="var(--blue)">β</text><text x="148" y="95" font-size="24" font-weight="900" fill="var(--ok)">γ</text><text x="200" y="250" text-anchor="middle" font-size="15" font-weight="700" fill="var(--mute)">Skizze – nicht maßstabsgetreu</text></svg>`;
+ }
+}
+function make(){$('fb').textContent='';$('fb').className='fb';MAKE[cur]();$('task').textContent=T.q;T.done=0;draw()}
+
+/* Ziehen beim Zeichnen */
+let drag=false;
+function setFromEvent(e){const sv=$('zs');if(!sv)return;const r=sv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*250;
+ let a=Math.atan2(230-y,x-200)*180/Math.PI;if(a<0)a=a<-90?180:0;T.cur=Math.max(0,Math.min(180,Math.round(a)));draw()}
+$('fig').addEventListener('pointerdown',e=>{if(cur!=='zeich')return;drag=true;$('fig').setPointerCapture(e.pointerId);setFromEvent(e)});
+$('fig').addEventListener('pointermove',e=>{if(drag)setFromEvent(e)});
+$('fig').addEventListener('pointerup',()=>drag=false);
+
+function check(reveal){
+ let good=false,msg='';
+ if(cur==='mess'){
+  const v=num('v'),k=picked('k');
+  if(reveal){$('v').value=T.w;good=true;msg=`α = ${T.w}° – ${KN[kindOf(T.w)]}er Winkel.`}
+  else{const dv=Math.abs(v-T.w)<=2,dk=k===kindOf(T.w);good=dv&&dk;
+   msg=good?`Richtig! α = ${T.w}°.`:!dv?(Math.abs(v-(180-T.w))<=2?'Falsche Skala! Lies die andere Zahlenreihe.':T.w>180?'Miss den kleinen Winkel und rechne 360° minus diesen Wert.':'Noch nicht. Liegt der Nullpunkt genau auf dem Scheitel?'):'Die Zahl stimmt – aber welche Winkelart ist das?';
+   const e=num('e');if(good&&!isNaN(e))msg+=` Deine Schätzung lag ${Math.abs(e-T.w)}° daneben.`}
+ }else if(cur==='art'){
+  const k=picked('k');good=reveal||k===kindOf(T.w);msg=good?`${reveal?'':'Richtig! '}${T.w}° ist ein ${KN[kindOf(T.w)]==='Vollwinkel'?'Vollwinkel':KN[kindOf(T.w)]+'er Winkel'}.`:'Noch nicht. Vergleiche mit 90°, 180° und 360°.';
+ }else if(cur==='zeich'){
+  if(reveal){T.cur=T.w;draw()}
+  good=reveal||Math.abs(T.cur-T.w)<=2;msg=good?`${reveal?'So sieht es aus':'Richtig gezeichnet'}: ${T.w}°.`:`Du hast ${T.cur}° gezeichnet. ${Math.abs(T.cur-(180-T.w))<=2?'Falsche Skala erwischt!':'Versuch es nochmal.'}`;
+ }else if(cur==='neben'){
+  const want=T.rev?T.b:T.a;if(reveal)$('v').value=want;good=reveal||num('v')===want;
+  msg=good?`${T.rev?'β':'α'} = 180° − ${T.rev?T.a:T.b}° = ${want}°.`:'Noch nicht. Beide zusammen ergeben 180°.';
+ }else{
+  const k=picked('k');if(reveal)$('v').value=T.c;const gv=num('v')===T.c;good=reveal||(gv&&k===T.typ);
+  msg=good?`γ = 180° − ${T.a}° − ${T.b}° = ${T.c}° → ${['spitzwinklig','rechtwinklig','stumpfwinklig'][T.typ]}.`:!gv?'γ stimmt noch nicht. Alle drei Winkel zusammen: 180°.':'γ stimmt! Schau auf den größten Winkel für die Dreiecksart.';
+ }
+ $('fb').textContent=msg;$('fb').className='fb '+(good?'r':'w');
+ if(!T.done){T.done=1;tot++;if(good&&!reveal)ok++;score();if(!reveal&&window.Progreso)Progreso.log(good,(TABS.find(x=>x[0]===cur)||[])[1],T.q)}
+}
+$('check').onclick=()=>check(false);$('sol').onclick=()=>check(true);$('next').onclick=make;
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')check(false)});
+make();
+}
+</script>
+<a href="../index.html" id="alba-menu-btn" aria-label="Menú" style="position:fixed;left:12px;bottom:12px;z-index:99999;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(15,23,42,.88);color:#e5e9f2;font:600 13px -apple-system,Segoe UI,sans-serif;text-decoration:none;border:1px solid #334155;box-shadow:0 4px 14px rgba(0,0,0,.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Menú</a>
+</body>
+</html>

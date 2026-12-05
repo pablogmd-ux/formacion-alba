@@ -10,7 +10,7 @@
   const COLA = 'fa-cola', HIST = 'fa-historial', PLAN = 'fa-plan', DISP = 'fa-dispositivo';
   const AREA = {
     'english': 'English', 'deutsch': 'Deutsch', 'deutsch-ka2': 'Deutsch', 'kasus': 'Deutsch',
-    'bruch-trainer': 'Mathe', 'dezimal': 'Mathe', 'komma-treppe': 'Mathe', 'bio': 'Bio'
+    'bruch-trainer': 'Mathe', 'dezimal': 'Mathe', 'komma-treppe': 'Mathe', 'winkel': 'Mathe', 'bio': 'Bio'
   };
   const app = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
   const conf = ENDPOINT && ENDPOINT.indexOf('http') === 0;
