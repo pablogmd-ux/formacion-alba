@@ -82,7 +82,7 @@ select{width:auto}
 <header class="band hero">
  <div class="wrap top">
   <div>
-   <span class="tag">Mathe · III Winkel messen und zeichnen</span>
+   <span class="tag">Mathe · Klassenarbeit 17.12. · Winkel</span>
    <h1>Winkel-Werkstatt</h1>
    <p>Winkel schätzen, mit dem Geodreieck messen, selbst zeichnen und ausrechnen – wie auf dem Trainingsblatt, nur dass die App sofort sagt, ob es stimmt.</p>
   </div>
@@ -203,8 +203,8 @@ $('kinds').innerHTML=KINDS.map(([n,r,w])=>`<div class="kind">${angleSvg(w,w>180?
 function kindOf(w){return w<90?0:w===90?1:w<180?2:w===180?3:w<360?4:5}
 
 /* Aufgaben */
-const TABS=[['mess','Winkel messen'],['art','Winkelart'],['zeich','Winkel zeichnen'],['neben','Nebenwinkel'],['drei','Dreiecke']];
-let cur='mess',T=null,ok=0,tot=0;
+const TABS=[['bez','Bezeichnung'],['mess','Winkel messen'],['art','Winkelart'],['zeich','Winkel zeichnen'],['uhr','Uhr'],['gross','Über 180°'],['neben','Nebenwinkel'],['drei','Dreiecke']];
+let cur='bez',T=null,ok=0,tot=0;
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${k===cur}">${n}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.k;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));ok=tot=0;score();make()};
 function score(){$('sc').textContent=`${ok} von ${tot} richtig`;$('sb').style.width=(tot?ok/tot*100:0)+'%'}
@@ -215,6 +215,28 @@ const picked=id=>{const b=document.querySelector(`#${id} [aria-pressed=true]`);r
 const num=id=>{const v=$(id).value.replace(',','.').replace('°','').trim();return v===''?NaN:+v};
 
 const MAKE={
+ bez(){
+  const pts=Math.random()<.5;const w=[rnd(30,80),rnd(100,170),rnd(200,320)][rnd(0,2)];const rot=rnd(0,359);
+  const L=pts?[['A','B','C'],['P','Q','R'],['D','E','F'],['K','L','M']][rnd(0,3)]:[['g','h'],['h','k'],['k','g'],['l','g']][rnd(0,3)];
+  const right=pts?`∢${L[0]}${L[1]}${L[2]}`:`∢${L[0]}${L[1]}`;
+  const opts=pts?[right,`∢${L[2]}${L[1]}${L[0]}`,`∢${L[1]}${L[0]}${L[2]}`,`∢${L[0]}${L[2]}${L[1]}`]:[right,`∢${L[1]}${L[0]}`];
+  opts.sort(()=>Math.random()-.5);
+  T={w,rot,pts,L,opts,right,q:pts?'Wie heißt der markierte Winkel? (Scheitel in der Mitte, Bogen gegen den Uhrzeigersinn)':'Wie heißt der markierte Winkel? (zuerst der 1. Schenkel, dort beginnt der Pfeil)'};
+  $('inputs').innerHTML=choiceHtml(opts,'k');$('extra').innerHTML='';
+ },
+ uhr(){
+  const h=rnd(1,11),big=Math.random()<.25;const w=big?(360-30*h)%360:30*h;
+  T={h,big,w,q:big?`Um ${h} Uhr: Wie groß ist der Winkel, wenn der GROSSE Zeiger der 1. Schenkel ist?`:`Um ${h} Uhr: Wie groß ist der Winkel? Der kleine Zeiger ist der 1. Schenkel.`};
+  $('inputs').innerHTML=`<div class="row"><label>Winkel =<input id="v" inputmode="numeric" placeholder="°"></label></div><p class="small">Gegen den Uhrzeigersinn vom 1. zum 2. Zeiger. Zwischen zwei Zahlen liegen 30°.</p>`;$('extra').innerHTML='';
+ },
+ gross(){
+  const t=rnd(0,2);let q,a;
+  if(t===0){const k=rnd(15,170);q=`Der kleine Winkel misst ${k}°. Wie groß ist der überstumpfe Winkel? (360° − ${k}°)`;a=360-k}
+  else if(t===1){const s=rnd(190,350);q=`Zerlege: ${s}° = 180° + ?`;a=s-180}
+  else{const s=rnd(190,350);q=`Du willst ${s}° zeichnen. Wie groß ist der kleine Winkel auf der anderen Seite?`;a=360-s}
+  T={a,q,w:t===1?null:(t===0?a:null)};
+  $('inputs').innerHTML=`<div class="row"><label>? =<input id="v" inputmode="numeric" placeholder="°"></label></div>`;$('extra').innerHTML='';
+ },
  mess(){
   const reflex=Math.random()<.25;const w=reflex?rnd(200,340):rnd(15,170);const rot=rnd(0,359);
   T={w,rot,geo:true,q:`Miss den Winkel α (${reflex?'Tipp: größer als 180°':'mit dem Geodreieck'}).`};
@@ -244,8 +266,29 @@ const MAKE={
  }
 };
 
+function clockSvg(h){
+ const cx=200,cy=200,r=170;let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/>`;
+ for(let k=1;k<=12;k++){const a=90-30*k,[x1,y1]=P(cx,cy,r,a),[x2,y2]=P(cx,cy,r-16,a),[tx,ty]=P(cx,cy,r-40,a);s+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="var(--ink)" stroke-width="4"/><text x="${f(tx)}" y="${f(ty)}" font-size="26" font-weight="800" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle">${k}</text>`}
+ const sm=90-30*h;s+=ray(cx,cy,85,sm,'var(--coral)').replace('stroke-width="5"','stroke-width="11"')+ray(cx,cy,135,90,'var(--blue)').replace('stroke-width="5"','stroke-width="6"')+`<circle cx="${cx}" cy="${cy}" r="9" fill="var(--ink)"/>`;
+ return `<svg viewBox="0 0 400 400" role="img" aria-label="Uhr">${s}</svg>`;
+}
 function draw(){
  const F=$('fig');
+ if(cur==='bez'){
+  const cx=200,cy=200,L=170;let s=ray(cx,cy,L,T.rot,'var(--ink)')+ray(cx,cy,L,T.rot+T.w,'var(--ink)');
+  const [ax,ay]=P(cx,cy,64,T.rot+T.w),[ex,ey]=P(cx,cy,64,T.rot+T.w-8);
+  s+=arc(cx,cy,64,T.rot,T.w,'var(--coral)');
+  const [tx,ty]=P(cx,cy,64,T.rot+T.w);const tan=(T.rot+T.w+90)*Math.PI/180;
+  s+=`<path d="M${f(tx)} ${f(ty)} l${f(-16*Math.cos(tan-.45))} ${f(16*Math.sin(tan-.45))} M${f(tx)} ${f(ty)} l${f(-16*Math.cos(tan+.45))} ${f(16*Math.sin(tan+.45))}" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/>`;
+  const lab=(t,a,r)=>{const [x,y]=P(cx,cy,r,a);return `<text x="${f(x)}" y="${f(y)}" font-size="28" font-weight="900" fill="var(--blue)" text-anchor="middle" dominant-baseline="middle">${t}</text>`};
+  if(T.pts){
+   const dp=(a,r)=>{const [x,y]=P(cx,cy,r,a);return `<circle cx="${f(x)}" cy="${f(y)}" r="7" fill="var(--ink)"/>`};
+   s+=dp(T.rot,140)+dp(T.rot+T.w,140)+lab(T.L[0],T.rot+12,150)+lab(T.L[2],T.rot+T.w-12,150)+`<text x="${cx-22}" y="${cy+30}" font-size="28" font-weight="900" fill="var(--blue)">${T.L[1]}</text>`;
+  }else s+=lab(T.L[0],T.rot,190)+lab(T.L[1],T.rot+T.w,190);
+  F.innerHTML=`<svg viewBox="-10 -10 420 420">${s}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)"/></svg>`;return;
+ }
+ if(cur==='uhr'){F.innerHTML=clockSvg(T.h);return}
+ if(cur==='gross'){F.innerHTML=T.w?angleSvg(T.w,rnd(0,359)):`<svg viewBox="0 0 400 400"><text x="200" y="215" text-anchor="middle" font-size="44" font-weight="900" fill="var(--coral)">über 180°</text></svg>`;return}
  if(cur==='mess')F.innerHTML=angleSvg(T.w,T.rot,{geo:T.geo});
  else if(cur==='art')F.innerHTML=T.pic?angleSvg(T.w,T.rot):`<svg viewBox="0 0 400 400"><text x="200" y="215" text-anchor="middle" font-size="64" font-weight="900" fill="var(--coral)">α = ${T.w}°</text></svg>`;
  else if(cur==='zeich'){
@@ -275,7 +318,12 @@ $('fig').addEventListener('pointerup',()=>drag=false);
 
 function check(reveal){
  let good=false,msg='';
- if(cur==='mess'){
+ if(cur==='bez'){
+  const k=picked('k');good=reveal||T.opts[k]===T.right;msg=good?`${T.right} – ${T.pts?`Scheitel ${T.L[1]} steht in der Mitte`:`${T.L[0]} ist der 1. Schenkel`}.`:(T.pts?'Der Scheitel muss in der Mitte stehen, und du startest beim Schenkel, wo der Bogen anfängt.':'Zuerst kommt der Schenkel, bei dem der Pfeil anfängt.');
+ }else if(cur==='uhr'||cur==='gross'){
+  const want=cur==='uhr'?T.w:T.a;if(reveal)$('v').value=want;good=reveal||num('v')===want;
+  msg=good?(cur==='uhr'?`${want}° – ${T.big?'360° minus den Winkel mit dem kleinen Zeiger zuerst':'gegen den Uhrzeigersinn, je Stunde 30°'}.`:`${want}°.`):(cur==='uhr'?'Noch nicht. Zähle die Stunden gegen den Uhrzeigersinn: jede Stunde sind 30°.':'Noch nicht. Ein Vollwinkel hat 360°, ein gestreckter 180°.');
+ }else if(cur==='mess'){
   const v=num('v'),k=picked('k');
   if(reveal){$('v').value=T.w;good=true;msg=`α = ${T.w}° – ${KN[kindOf(T.w)]}er Winkel.`}
   else{const dv=Math.abs(v-T.w)<=2,dk=k===kindOf(T.w);good=dv&&dk;
