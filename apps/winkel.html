@@ -203,7 +203,7 @@ $('kinds').innerHTML=KINDS.map(([n,r,w])=>`<div class="kind">${angleSvg(w,w>180?
 function kindOf(w){return w<90?0:w===90?1:w<180?2:w===180?3:w<360?4:5}
 
 /* Aufgaben */
-const TABS=[['bez','Bezeichnung'],['mess','Winkel messen'],['art','Winkelart'],['zeich','Winkel zeichnen'],['uhr','Uhr'],['gross','Über 180°'],['neben','Nebenwinkel'],['drei','Dreiecke']];
+const TABS=[['bez','Bezeichnung'],['mess','Winkel messen'],['art','Winkelart'],['zeich','Winkel zeichnen'],['uhr','Uhr'],['gross','Über 180°'],['neben','Nebenwinkel'],['drei','Dreiecke'],['kreis','Kreis'],['wf','Wahr/Falsch']];
 let cur='bez',T=null,ok=0,tot=0;
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${k===cur}">${n}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.k;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));ok=tot=0;score();make()};
@@ -214,7 +214,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('.choices button'
 const picked=id=>{const b=document.querySelector(`#${id} [aria-pressed=true]`);return b?+b.dataset.i:-1};
 const num=id=>{const v=$(id).value.replace(',','.').replace('°','').trim();return v===''?NaN:+v};
 
+const WF=[['Es gibt ein Dreieck mit zwei rechten Winkeln.',0,'Dann bliebe für den dritten Winkel 0° übrig.'],['In einem stumpfwinkligen Dreieck sind alle Innenwinkel stumpf.',0,'Nur einer ist stumpf, die anderen zwei sind spitz.'],['In einem spitzwinkligen Dreieck sind alle Innenwinkel spitz.',1,'Genau so ist es definiert.'],['Ein rechtwinkliges Dreieck hat genau zwei spitze Winkel.',1,'Die zwei ergeben zusammen 90°.'],['Ein Winkel und sein Nebenwinkel können beide stumpf sein.',0,'Zusammen wären sie mehr als 180°.'],['Um 3 Uhr bilden die Uhrzeiger einen rechten Winkel.',1,'3 · 30° = 90°.'],['Ein überstumpfer Winkel ist größer als ein gestreckter Winkel.',1,'Er ist größer als 180°.'],['Zwei spitze Winkel können zusammen 180° ergeben.',0,'Beide sind kleiner als 90°, zusammen also kleiner als 180°.'],['Bei ∢ABC ist B der Scheitel.',1,'Der Scheitel steht immer in der Mitte.'],['Ein gestreckter Winkel hat 360°.',0,'Er hat 180°, der Vollwinkel hat 360°.'],['Im Dreieck ergeben alle drei Innenwinkel zusammen 180°.',1,'Das ist die Winkelsumme im Dreieck.'],['Um 6 Uhr bilden die Uhrzeiger einen gestreckten Winkel.',1,'6 · 30° = 180°.'],['Ein Dreieck kann zwei stumpfe Winkel haben.',0,'Zwei stumpfe Winkel wären schon mehr als 180°.'],['Bei ∢gh ist h der 1. Schenkel.',0,'Der 1. Schenkel wird zuerst genannt: g.']];
 const MAKE={
+ kreis(){
+  const t=rnd(0,2);let q,a;
+  if(t===0){const n=[3,4,5,6,8,9,10,12,15,18,20,24,30,36,40,45][rnd(0,15)];q=`Ein Kreis wird in ${n} gleiche Kreisausschnitte geteilt. Wie groß ist der Mittelpunktswinkel?`;a=360/n;T={n}}
+  else if(t===1){const w=[20,24,30,36,40,45,60,72,90,120][rnd(0,9)];q=`Der Mittelpunktswinkel ist ${w}°. In wie viele gleiche Teile wurde der Kreis geteilt?`;a=360/w;T={n:a}}
+  else{const N=[12,18,20,24,30,36,40,45,60][rnd(0,8)],k=rnd(2,Math.floor(N/2));q=`Kreisdiagramm: ${k} von ${N} Kindern spielen Fußball. Wie groß ist der Winkel für Fußball?`;a=360/N*k;T={n:N,k}}
+  T.q=q;T.a=a;T.t=t;
+  $('inputs').innerHTML=`<div class="row"><label>${t===1?'Teile':'Winkel'} =<input id="v" inputmode="numeric" placeholder="${t===1?'':'°'}"></label></div>`;$('extra').innerHTML='';
+ },
+ wf(){
+  const i=rnd(0,WF.length-1);T={i,q:WF[i][0]};
+  $('inputs').innerHTML=choiceHtml(['wahr','falsch'],'k');$('extra').innerHTML='';
+ },
  bez(){
   const pts=Math.random()<.5;const w=[rnd(30,80),rnd(100,170),rnd(200,320)][rnd(0,2)];const rot=rnd(0,359);
   const L=pts?[['A','B','C'],['P','Q','R'],['D','E','F'],['K','L','M']][rnd(0,3)]:[['g','h'],['h','k'],['k','g'],['l','g']][rnd(0,3)];
@@ -288,6 +301,14 @@ function draw(){
   F.innerHTML=`<svg viewBox="-10 -10 420 420">${s}<circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)"/></svg>`;return;
  }
  if(cur==='uhr'){F.innerHTML=clockSvg(T.h);return}
+ if(cur==='kreis'){
+  const cx=200,cy=200,r=165,n=T.t===2?T.n:T.n;let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--soft)" stroke="var(--ink)" stroke-width="4"/>`;
+  if(T.t===2){const w=360/T.n*T.k,[x1,y1]=P(cx,cy,r,90),[x2,y2]=P(cx,cy,r,90+w);s+=`<path d="M${cx} ${cy} L${f(x1)} ${f(y1)} A${r} ${r} 0 ${w>180?1:0} 0 ${f(x2)} ${f(y2)} Z" fill="var(--yel)" stroke="var(--ink)" stroke-width="3"/>`}
+  else for(let k=0;k<(T.t===1?2:T.n);k++){const [x,y]=P(cx,cy,r,90+k*360/T.n);s+=`<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="var(--ink)" stroke-width="${T.n>24?1.5:3}"/>`}
+  if(T.t!==2)s+=arc(cx,cy,48,90,360/T.n,'var(--coral)');
+  F.innerHTML=`<svg viewBox="0 0 400 400">${s}<circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/></svg>`;return;
+ }
+ if(cur==='wf'){F.innerHTML=`<svg viewBox="0 0 400 400"><text x="200" y="225" text-anchor="middle" font-size="120" font-weight="900" fill="var(--coral)">W / F</text></svg>`;return}
  if(cur==='gross'){F.innerHTML=T.w?angleSvg(T.w,rnd(0,359)):`<svg viewBox="0 0 400 400"><text x="200" y="215" text-anchor="middle" font-size="44" font-weight="900" fill="var(--coral)">über 180°</text></svg>`;return}
  if(cur==='mess')F.innerHTML=angleSvg(T.w,T.rot,{geo:T.geo});
  else if(cur==='art')F.innerHTML=T.pic?angleSvg(T.w,T.rot):`<svg viewBox="0 0 400 400"><text x="200" y="215" text-anchor="middle" font-size="64" font-weight="900" fill="var(--coral)">α = ${T.w}°</text></svg>`;
@@ -318,7 +339,12 @@ $('fig').addEventListener('pointerup',()=>drag=false);
 
 function check(reveal){
  let good=false,msg='';
- if(cur==='bez'){
+ if(cur==='kreis'){
+  if(reveal)$('v').value=T.a;good=reveal||num('v')===T.a;
+  msg=good?(T.t===0?`360° : ${T.n} = ${T.a}°.`:T.t===1?`360° : ${360/T.a}° = ${T.a} Teile.`:`1 Kind = 360° : ${T.n} = ${360/T.n}°, also ${T.k} · ${360/T.n}° = ${T.a}°.`):'Noch nicht. Der ganze Kreis hat 360°.';
+ }else if(cur==='wf'){
+  const k=picked('k'),w=WF[T.i];good=reveal||(k===0)===(w[1]===1);msg=`${good&&!reveal?'Richtig! ':reveal?'':'Leider nicht. '}${w[1]?'Wahr':'Falsch'}: ${w[2]}`;
+ }else if(cur==='bez'){
   const k=picked('k');good=reveal||T.opts[k]===T.right;msg=good?`${T.right} – ${T.pts?`Scheitel ${T.L[1]} steht in der Mitte`:`${T.L[0]} ist der 1. Schenkel`}.`:(T.pts?'Der Scheitel muss in der Mitte stehen, und du startest beim Schenkel, wo der Bogen anfängt.':'Zuerst kommt der Schenkel, bei dem der Pfeil anfängt.');
  }else if(cur==='uhr'||cur==='gross'){
   const want=cur==='uhr'?T.w:T.a;if(reveal)$('v').value=want;good=reveal||num('v')===want;

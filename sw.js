@@ -1,5 +1,5 @@
 // Cambia el número de versión cada vez que subas cambios, para forzar la actualización
-const VERSION = 'alba-v8';
+const VERSION = 'alba-v9';
 const ARCHIVOS = [
   './', './index.html', './manifest.json', './progreso.js',
   './apps/english.html', './apps/deutsch.html', './apps/kasus.html', './apps/deutsch-ka2.html',
